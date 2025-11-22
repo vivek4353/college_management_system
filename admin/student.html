@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management - College Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a6bdf;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+        }
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo img {
+            height: 50px;
+            width: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .user-profile span {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .logout-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+        }
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background-color: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            overflow-y: auto;
+            z-index: 999;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        .menu-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--secondary-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .menu-item:hover {
+            background-color: rgba(74, 107, 223, 0.05);
+            color: var(--primary-color);
+        }
+        .menu-item.active {
+            background-color: rgba(74, 107, 223, 0.1);
+            color: var(--primary-color);
+            border-left: 3px solid var(--primary-color);
+        }
+        .menu-item i {
+            font-size: 18px;
+            width: 25px;
+            text-align: center;
+        }
+        /* Main Content Styles */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 30px;
+            min-height: calc(100vh - var(--header-height));
+            transition: margin-left 0.3s ease;
+        }
+        .page-header {
+            margin-bottom: 30px;
+        }
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+        .page-header p {
+            color: var(--secondary-color);
+        }
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #3a5bd9;
+        }
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        /* Search and Filter */
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .search-box {
+            position: relative;
+        }
+        .search-box input {
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            width: 300px;
+        }
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+        }
+        .filter-dropdown {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            background-color: white;
+        }
+        /* Table Styles */
+        .data-table {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            font-weight: 600;
+            color: var(--dark-color);
+            background-color: #f8f9fa;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover {
+            background-color: rgba(74, 107, 223, 0.05);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-badge.active {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+        }
+        .status-badge.pending {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning-color);
+        }
+        .status-badge.inactive {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger-color);
+        }
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .pagination-info {
+            color: var(--secondary-color);
+            font-size: 14px;
+        }
+        .pagination-controls {
+            display: flex;
+            gap: 5px;
+        }
+        .pagination-controls button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background-color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .pagination-controls button:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .pagination-controls button.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            border-bottom: 1px solid #eee;
+        }
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--secondary-color);
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 25px;
+        }
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        /* Form Styles */
+        .form-section {
+            margin-bottom: 25px;
+        }
+        .form-section h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        /* File Upload */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            width: 100%;
+        }
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 15px;
+            border: 1px dashed #ddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            color: var(--secondary-color);
+            font-size: 14px;
+        }
+        .file-upload:hover .file-upload-label {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 3000;
+            min-width: 300px;
+            animation: slideIn 0.3s ease;
+        }
+        .notification.success {
+            border-left: 4px solid var(--success-color);
+        }
+        .notification.error {
+            border-left: 4px solid var(--danger-color);
+        }
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .notification-content i {
+            font-size: 20px;
+        }
+        .notification.success i {
+            color: var(--success-color);
+        }
+        .notification.error i {
+            color: var(--danger-color);
+        }
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: var(--secondary-color);
+            cursor: pointer;
+            margin-left: 15px;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            font-size: 24px;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 992px) {
+            .action-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .search-filter {
+                width: 100%;
+            }
+            .search-box input {
+                width: 100%;
+            }
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .header {
+                padding: 0 15px;
+            }
+            .main-content {
+                padding: 15px;
+            }
+            .user-profile span {
+                display: none;
+            }
+            .table-wrapper {
+                overflow-x: scroll;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .modal-content {
+                margin: 15px;
+            }
+        }
+        @media (max-width: 576px) {
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .modal-content {
+                padding: 15px;
+            }
+            .data-table {
+                padding: 15px;
+            }
+            th, td {
+                padding: 10px 5px;
+                font-size: 14px;
+            }
+            .btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="menu-toggle">
+            <i class="fas fa-bars"></i>
+        </div>
+        <div class="logo">
+            <img src="/image/logo.jpeg" alt="college logo"> 
+            <h1>Rajshri Shahu Mahavidyalaya</h1>
+        </div>
+        <div class="user-info">
+            <div class="user-profile">
+                <img src="/image/user logo.jpeg" alt="Admin">
+                <span>Admin</span>
+            </div>
+            <button class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </header>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="student.html" class="menu-item active">
+                <i class="fas fa-user-graduate"></i>
+                <span>Students</span>
+            </a>
+            <a href="faculty.html" class="menu-item">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>Faculty</span>
+            </a>
+            <a href="courses.html" class="menu-item">
+                <i class="fas fa-book"></i>
+                <span>Courses</span>
+            </a>
+            <a href="exam.html" class="menu-item">
+                <i class="fas fa-file-alt"></i>
+                <span>Examinations</span>
+            </a>
+            <a href="fees.html" class="menu-item">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Fees</span>
+            </a>
+            <a href="library.html" class="menu-item">
+                <i class="fas fa-book-open"></i>
+                <span>Library</span>
+            </a>
+            <a href="reports.html" class="menu-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+            <a href="settings.html" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2>Student Management</h2>
+            <p>Manage student information, enrollment, and records.</p>
+        </div>
+        
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="addStudentBtn">
+                    <i class="fas fa-plus"></i> Add New Student
+                </button>
+                <button class="btn btn-success" id="exportBtn">
+                    <i class="fas fa-file-export"></i> Export
+                </button>
+            </div>
+            
+            <div class="search-filter">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search by name, roll number, course..." id="searchInput">
+                </div>
+                <select class="filter-dropdown" id="courseFilter">
+                    <option value="">All Courses</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Electrical Engineering">Electrical Engineering</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Business Administration">Business Administration</option>
+                </select>
+                <select class="filter-dropdown" id="yearFilter">
+                    <option value="">All Years</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Student Table -->
+        <div class="data-table">
+            <div class="table-wrapper">
+                <table id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Name</th>
+                            <th>Gender</th>
+                            <th>DOB</th>
+                            <th>Course</th>
+                            <th>Year</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <!-- Table rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination">
+                <div class="pagination-info">
+                    Showing 1 to 10 of 50 entries
+                </div>
+                <div class="pagination-controls">
+                    <button><i class="fas fa-chevron-left"></i></button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>4</button>
+                    <button>5</button>
+                    <button><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Add/Edit Student Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Student</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h4>Personal Information</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentId">Student ID</label>
+                                <input type="text" class="form-control" id="studentId" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="rollNumber">Roll Number</label>
+                                <input type="text" class="form-control" id="rollNumber" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName">First Name</label>
+                                <input type="text" class="form-control" id="firstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="middleName">Middle Name</label>
+                                <input type="text" class="form-control" id="middleName">
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName">Last Name</label>
+                                <input type="text" class="form-control" id="lastName" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="dob">Date of Birth</label>
+                                <input type="date" class="form-control" id="dob" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <select class="form-control" id="gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="bloodGroup">Blood Group</label>
+                                <select class="form-control" id="bloodGroup">
+                                    <option value="">Select Blood Group</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nationality">Nationality</label>
+                                <input type="text" class="form-control" id="nationality" value="Indian">
+                            </div>
+                            <div class="form-group">
+                                <label for="caste">Caste / Category</label>
+                                <select class="form-control" id="caste">
+                                    <option value="">Select Category</option>
+                                    <option value="Open">Open</option>
+                                    <option value="OBC">OBC</option>
+                                    <option value="SC">SC</option>
+                                    <option value="ST">ST</option>
+                                    <option value="NT">NT</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="religion">Religion</label>
+                                <input type="text" class="form-control" id="religion">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="aadhar">Aadhar Number</label>
+                                <input type="text" class="form-control" id="aadhar" pattern="[0-9]{12}" maxlength="12">
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email ID</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="emergencyContact">Emergency Contact Number</label>
+                                <input type="tel" class="form-control" id="emergencyContact">
+                            </div>
+                            <div class="form-group">
+                                <label for="guardianName">Guardian Name</label>
+                                <input type="text" class="form-control" id="guardianName">
+                            </div>
+                            <div class="form-group">
+                                <label for="guardianContact">Guardian Contact</label>
+                                <input type="tel" class="form-control" id="guardianContact">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="address">Address</label>
+                                <textarea class="form-control" id="address" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Academic Information -->
+                    <div class="form-section">
+                        <h4>Academic Information</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="admissionDate">Admission Date</label>
+                                <input type="date" class="form-control" id="admissionDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="course">Course</label>
+                                <select class="form-control" id="course" required>
+                                    <option value="">Select Course</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Electrical Engineering">Electrical Engineering</option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    <option value="Civil Engineering">Civil Engineering</option>
+                                    <option value="Business Administration">Business Administration</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <select class="form-control" id="department" required>
+                                    <option value="">Select Department</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Commerce">Commerce</option>
+                                    <option value="Arts">Arts</option>
+                                    <option value="Law">Law</option>
+                                    <option value="Engineering">Engineering</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="year">Year</label>
+                                <select class="form-control" id="year" required>
+                                    <option value="">Select Year</option>
+                                    <option value="1st Year">1st Year</option>
+                                    <option value="2nd Year">2nd Year</option>
+                                    <option value="3rd Year">3rd Year</option>
+                                    <option value="4th Year">4th Year</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="semester">Semester</label>
+                                <select class="form-control" id="semester" required>
+                                    <option value="">Select Semester</option>
+                                    <option value="I">I</option>
+                                    <option value="II">II</option>
+                                    <option value="III">III</option>
+                                    <option value="IV">IV</option>
+                                    <option value="V">V</option>
+                                    <option value="VI">VI</option>
+                                    <option value="VII">VII</option>
+                                    <option value="VIII">VIII</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="class">Class / Division</label>
+                                <input type="text" class="form-control" id="class" placeholder="e.g., A, B, C">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="batch">Batch / Section</label>
+                                <input type="text" class="form-control" id="batch" placeholder="e.g., Morning, Evening">
+                            </div>
+                            <div class="form-group">
+                                <label for="admissionType">Admission Type</label>
+                                <select class="form-control" id="admissionType">
+                                    <option value="Regular">Regular</option>
+                                    <option value="Management Quota">Management Quota</option>
+                                    <option value="Scholarship">Scholarship</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="admissionNo">Admission No.</label>
+                                <input type="text" class="form-control" id="admissionNo">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="previousSchool">Previous School / College</label>
+                                <input type="text" class="form-control" id="previousSchool">
+                            </div>
+                            <div class="form-group">
+                                <label for="previousQualification">Previous Qualification</label>
+                                <input type="text" class="form-control" id="previousQualification">
+                            </div>
+                            <div class="form-group">
+                                <label for="previousMarks">Marks in Previous Exam (%)</label>
+                                <input type="number" class="form-control" id="previousMarks" min="0" max="100" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Other Information -->
+                    <div class="form-section">
+                        <h4>Other Information</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Hostel Required?</label>
+                                <div>
+                                    <label class="form-check-label">
+                                        <input type="radio" name="hostel" value="Yes" class="form-check-input"> Yes
+                                    </label>
+                                    <label class="form-check-label">
+                                        <input type="radio" name="hostel" value="No" class="form-check-input" checked> No
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="transport">Transport Facility</label>
+                                <input type="text" class="form-control" id="transport" placeholder="Bus Route No.">
+                            </div>
+                            <div class="form-group">
+                                <label for="libraryId">Library ID / Card Number</label>
+                                <input type="text" class="form-control" id="libraryId">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Sports Participation</label>
+                                <div>
+                                    <label class="form-check-label">
+                                        <input type="radio" name="sports" value="Yes" class="form-check-input"> Yes
+                                    </label>
+                                    <label class="form-check-label">
+                                        <input type="radio" name="sports" value="No" class="form-check-input" checked> No
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="sportsDetails">Sports Details (if Yes)</label>
+                                <input type="text" class="form-control" id="sportsDetails">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="extracurricular">Extracurricular Activities</label>
+                                <textarea class="form-control" id="extracurricular" rows="2"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="medicalHistory">Medical History (if any)</label>
+                                <textarea class="form-control" id="medicalHistory" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Documents Upload -->
+                    <div class="form-section">
+                        <h4>Documents Upload</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Photo</label>
+                                <div class="file-upload">
+                                    <input type="file" id="photo">
+                                    <label for="photo" class="file-upload-label">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose Photo
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Aadhar Card / ID Proof</label>
+                                <div class="file-upload">
+                                    <input type="file" id="aadharCard">
+                                    <label for="aadharCard" class="file-upload-label">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose File
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>10th Marksheet</label>
+                                <div class="file-upload">
+                                    <input type="file" id="tenthMarksheet">
+                                    <label for="tenthMarksheet" class="file-upload-label">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose File
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>12th Marksheet</label>
+                                <div class="file-upload">
+                                    <input type="file" id="twelfthMarksheet">
+                                    <label for="twelfthMarksheet" class="file-upload-label">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose File
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Transfer Certificate</label>
+                                <div class="file-upload">
+                                    <input type="file" id="transferCertificate">
+                                    <label for="transferCertificate" class="file-upload-label">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose File
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Caste Certificate (if applicable)</label>
+                                <div class="file-upload">
+                                    <input type="file" id="casteCertificate">
+                                    <label for="casteCertificate" class="file-upload-label">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose File
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Income Certificate (for scholarship)</label>
+                                <div class="file-upload">
+                                    <input type="file" id="incomeCertificate">
+                                    <label for="incomeCertificate" class="file-upload-label">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose File
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveBtn">Save Student</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View Student Modal -->
+    <div id="viewStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Student Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="viewStudentContent">
+                <!-- Student details will be populated here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="closeViewBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample student data
+        let students = [
+            {
+                id: 'STU001',
+                rollNumber: 'CS2023001',
+                firstName: 'John',
+                middleName: '',
+                lastName: 'Doe',
+                gender: 'Male',
+                dob: '2000-05-15',
+                course: 'Computer Science',
+                year: '2nd Year',
+                phone: '9876543210',
+                email: 'john.doe@example.com',
+                address: '123 Main Street, City, State, PIN',
+                emergencyContact: '9876543211',
+                guardianName: 'Robert Doe',
+                guardianContact: '9876543212',
+                admissionDate: '2022-06-15',
+                department: 'Science',
+                semester: 'III',
+                class: 'A',
+                batch: 'Morning',
+                admissionType: 'Regular',
+                hostel: 'No',
+                transport: '',
+                libraryId: 'LIB001',
+                sports: 'Yes',
+                sportsDetails: 'Cricket',
+                extracurricular: 'Debate Club',
+                medicalHistory: 'None'
+            },
+            {
+                id: 'STU002',
+                rollNumber: 'EE2023005',
+                firstName: 'Jane',
+                middleName: '',
+                lastName: 'Smith',
+                gender: 'Female',
+                dob: '2001-02-20',
+                course: 'Electrical Engineering',
+                year: '1st Year',
+                phone: '9876543213',
+                email: 'jane.smith@example.com',
+                address: '456 Park Avenue, City, State, PIN',
+                emergencyContact: '9876543214',
+                guardianName: 'Michael Smith',
+                guardianContact: '9876543215',
+                admissionDate: '2023-06-15',
+                department: 'Engineering',
+                semester: 'I',
+                class: 'B',
+                batch: 'Morning',
+                admissionType: 'Regular',
+                hostel: 'Yes',
+                transport: 'Bus Route 5',
+                libraryId: 'LIB002',
+                sports: 'No',
+                sportsDetails: '',
+                extracurricular: 'Music Club',
+                medicalHistory: 'Asthma'
+            },
+            {
+                id: 'STU003',
+                rollNumber: 'ME2023002',
+                firstName: 'Robert',
+                middleName: '',
+                lastName: 'Johnson',
+                gender: 'Male',
+                dob: '2000-11-10',
+                course: 'Mechanical Engineering',
+                year: '3rd Year',
+                phone: '9876543216',
+                email: 'robert.johnson@example.com',
+                address: '789 Oak Street, City, State, PIN',
+                emergencyContact: '9876543217',
+                guardianName: 'David Johnson',
+                guardianContact: '9876543218',
+                admissionDate: '2021-06-15',
+                department: 'Engineering',
+                semester: 'V',
+                class: 'A',
+                batch: 'Evening',
+                admissionType: 'Management Quota',
+                hostel: 'No',
+                transport: 'Bus Route 3',
+                libraryId: 'LIB003',
+                sports: 'Yes',
+                sportsDetails: 'Football',
+                extracurricular: 'Drama Club',
+                medicalHistory: 'None'
+            },
+            {
+                id: 'STU004',
+                rollNumber: 'CE2023004',
+                firstName: 'Emily',
+                middleName: '',
+                lastName: 'Davis',
+                gender: 'Female',
+                dob: '2001-07-25',
+                course: 'Civil Engineering',
+                year: '1st Year',
+                phone: '9876543219',
+                email: 'emily.davis@example.com',
+                address: '101 Pine Road, City, State, PIN',
+                emergencyContact: '9876543220',
+                guardianName: 'James Davis',
+                guardianContact: '9876543221',
+                admissionDate: '2023-06-15',
+                department: 'Engineering',
+                semester: 'I',
+                class: 'B',
+                batch: 'Morning',
+                admissionType: 'Regular',
+                hostel: 'No',
+                transport: '',
+                libraryId: 'LIB004',
+                sports: 'No',
+                sportsDetails: '',
+                extracurricular: 'Art Club',
+                medicalHistory: 'None'
+            },
+            {
+                id: 'STU005',
+                rollNumber: 'BA2023003',
+                firstName: 'Michael',
+                middleName: '',
+                lastName: 'Wilson',
+                gender: 'Male',
+                dob: '2000-09-05',
+                course: 'Business Administration',
+                year: '2nd Year',
+                phone: '9876543222',
+                email: 'michael.wilson@example.com',
+                address: '202 Elm Street, City, State, PIN',
+                emergencyContact: '9876543223',
+                guardianName: 'William Wilson',
+                guardianContact: '9876543224',
+                admissionDate: '2022-06-15',
+                department: 'Commerce',
+                semester: 'III',
+                class: 'A',
+                batch: 'Morning',
+                admissionType: 'Scholarship',
+                hostel: 'Yes',
+                transport: 'Bus Route 2',
+                libraryId: 'LIB005',
+                sports: 'Yes',
+                sportsDetails: 'Basketball',
+                extracurricular: 'Entrepreneurship Club',
+                medicalHistory: 'None'
+            }
+        ];
+        
+        // DOM elements
+        const studentTableBody = document.getElementById('studentTableBody');
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const searchInput = document.getElementById('searchInput');
+        const courseFilter = document.getElementById('courseFilter');
+        const yearFilter = document.getElementById('yearFilter');
+        const studentModal = document.getElementById('studentModal');
+        const viewStudentModal = document.getElementById('viewStudentModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const studentForm = document.getElementById('studentForm');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const closeViewBtn = document.getElementById('closeViewBtn');
+        const viewStudentContent = document.getElementById('viewStudentContent');
+        
+        // Current student being edited
+        let currentStudent = null;
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderStudentTable();
+            
+            // Event listeners
+            addStudentBtn.addEventListener('click', openAddStudentModal);
+            exportBtn.addEventListener('click', exportStudentData);
+            searchInput.addEventListener('input', filterStudents);
+            courseFilter.addEventListener('change', filterStudents);
+            yearFilter.addEventListener('change', filterStudents);
+            cancelBtn.addEventListener('click', closeStudentModal);
+            saveBtn.addEventListener('click', saveStudent);
+            closeViewBtn.addEventListener('click', closeViewStudentModal);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === studentModal) {
+                    closeStudentModal();
+                }
+                if (event.target === viewStudentModal) {
+                    closeViewStudentModal();
+                }
+            });
+            
+            // Close modals when clicking the close button
+            document.querySelectorAll('.modal-close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', function() {
+                    if (this.closest('#studentModal')) {
+                        closeStudentModal();
+                    } else if (this.closest('#viewStudentModal')) {
+                        closeViewStudentModal();
+                    }
+                });
+            });
+            
+            // Toggle sidebar on mobile
+            document.querySelector('.menu-toggle').addEventListener('click', function() {
+                document.querySelector('.sidebar').classList.toggle('active');
+            });
+        });
+        
+        // Render student table
+        function renderStudentTable(studentsToRender = students) {
+            studentTableBody.innerHTML = '';
+            
+            if (studentsToRender.length === 0) {
+                studentTableBody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No students found.</td></tr>';
+                return;
+            }
+            
+            studentsToRender.forEach(student => {
+                const row = document.createElement('tr');
+                
+                // Format date of birth
+                const dob = new Date(student.dob);
+                const formattedDob = `${dob.getDate().toString().padStart(2, '0')}/${(dob.getMonth() + 1).toString().padStart(2, '0')}/${dob.getFullYear()}`;
+                
+                row.innerHTML = `
+                    <td>${student.rollNumber}</td>
+                    <td>${student.firstName} ${student.middleName} ${student.lastName}</td>
+                    <td>${student.gender}</td>
+                    <td>${formattedDob}</td>
+                    <td>${student.course}</td>
+                    <td>${student.year}</td>
+                    <td>${student.phone}</td>
+                    <td>${student.email}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline" onclick="viewStudent('${student.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="editStudent('${student.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteStudent('${student.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                studentTableBody.appendChild(row);
+            });
+        }
+        
+        // Filter students based on search and filter criteria
+        function filterStudents() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const courseValue = courseFilter.value;
+            const yearValue = yearFilter.value;
+            
+            const filteredStudents = students.filter(student => {
+                const matchesSearch = 
+                    student.rollNumber.toLowerCase().includes(searchTerm) ||
+                    `${student.firstName} ${student.lastName}`.toLowerCase().includes(searchTerm) ||
+                    student.course.toLowerCase().includes(searchTerm) ||
+                    student.year.toLowerCase().includes(searchTerm);
+                
+                const matchesCourse = !courseValue || student.course === courseValue;
+                const matchesYear = !yearValue || student.year === yearValue;
+                
+                return matchesSearch && matchesCourse && matchesYear;
+            });
+            
+            renderStudentTable(filteredStudents);
+        }
+        
+        // Open add student modal
+        function openAddStudentModal() {
+            currentStudent = null;
+            modalTitle.textContent = 'Add New Student';
+            studentForm.reset();
+            
+            // Generate a new student ID
+            const newId = 'STU' + String(students.length + 1).padStart(3, '0');
+            document.getElementById('studentId').value = newId;
+            
+            studentModal.classList.add('active');
+        }
+        
+        // Edit student
+        function editStudent(studentId) {
+            currentStudent = students.find(s => s.id === studentId);
+            
+            if (!currentStudent) return;
+            
+            modalTitle.textContent = 'Edit Student';
+            
+            // Populate form fields
+            document.getElementById('studentId').value = currentStudent.id;
+            document.getElementById('rollNumber').value = currentStudent.rollNumber;
+            document.getElementById('firstName').value = currentStudent.firstName;
+            document.getElementById('middleName').value = currentStudent.middleName || '';
+            document.getElementById('lastName').value = currentStudent.lastName;
+            document.getElementById('dob').value = currentStudent.dob;
+            document.getElementById('gender').value = currentStudent.gender;
+            document.getElementById('phone').value = currentStudent.phone;
+            document.getElementById('email').value = currentStudent.email;
+            document.getElementById('address').value = currentStudent.address || '';
+            document.getElementById('emergencyContact').value = currentStudent.emergencyContact || '';
+            document.getElementById('guardianName').value = currentStudent.guardianName || '';
+            document.getElementById('guardianContact').value = currentStudent.guardianContact || '';
+            document.getElementById('admissionDate').value = currentStudent.admissionDate;
+            document.getElementById('course').value = currentStudent.course;
+            document.getElementById('department').value = currentStudent.department;
+            document.getElementById('year').value = currentStudent.year;
+            document.getElementById('semester').value = currentStudent.semester;
+            document.getElementById('class').value = currentStudent.class;
+            document.getElementById('batch').value = currentStudent.batch;
+            document.getElementById('admissionType').value = currentStudent.admissionType;
+            document.getElementById('transport').value = currentStudent.transport || '';
+            document.getElementById('libraryId').value = currentStudent.libraryId || '';
+            document.getElementById('sportsDetails').value = currentStudent.sportsDetails || '';
+            document.getElementById('extracurricular').value = currentStudent.extracurricular || '';
+            document.getElementById('medicalHistory').value = currentStudent.medicalHistory || '';
+            
+            // Set radio buttons
+            document.querySelector(`input[name="hostel"][value="${currentStudent.hostel}"]`).checked = true;
+            document.querySelector(`input[name="sports"][value="${currentStudent.sports}"]`).checked = true;
+            
+            studentModal.classList.add('active');
+        }
+        
+        // View student details
+        function viewStudent(studentId) {
+            const student = students.find(s => s.id === studentId);
+            
+            if (!student) return;
+            
+            // Format date of birth
+            const dob = new Date(student.dob);
+            const formattedDob = `${dob.getDate().toString().padStart(2, '0')}/${(dob.getMonth() + 1).toString().padStart(2, '0')}/${dob.getFullYear()}`;
+            
+            // Format admission date
+            const admissionDate = new Date(student.admissionDate);
+            const formattedAdmissionDate = `${admissionDate.getDate().toString().padStart(2, '0')}/${(admissionDate.getMonth() + 1).toString().padStart(2, '0')}/${admissionDate.getFullYear()}`;
+            
+            viewStudentContent.innerHTML = `
+                <div class="student-details">
+                    <div class="student-header">
+                        <div class="student-avatar">
+                            <img src="https://randomuser.me/api/portraits/${student.gender === 'Male' ? 'men' : 'women'}/${Math.floor(Math.random() * 100)}.jpg" alt="${student.firstName} ${student.lastName}">
+                        </div>
+                        <div class="student-info">
+                            <h3>${student.firstName} ${student.lastName}</h3>
+                            <p><strong>Roll Number:</strong> ${student.rollNumber}</p>
+                            <p><strong>Student ID:</strong> ${student.id}</p>
+                            <p><strong>Course:</strong> ${student.course}</p>
+                            <p><strong>Year:</strong> ${student.year}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="student-sections">
+                        <div class="student-section">
+                            <h4>Personal Information</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Date of Birth:</span>
+                                    <span class="info-value">${formattedDob}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Gender:</span>
+                                    <span class="info-value">${student.gender}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Phone:</span>
+                                    <span class="info-value">${student.phone}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Email:</span>
+                                    <span class="info-value">${student.email}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Address:</span>
+                                    <span class="info-value">${student.address || 'N/A'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Emergency Contact:</span>
+                                    <span class="info-value">${student.emergencyContact || 'N/A'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Guardian Name:</span>
+                                    <span class="info-value">${student.guardianName || 'N/A'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Guardian Contact:</span>
+                                    <span class="info-value">${student.guardianContact || 'N/A'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="student-section">
+                            <h4>Academic Information</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Admission Date:</span>
+                                    <span class="info-value">${formattedAdmissionDate}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Department:</span>
+                                    <span class="info-value">${student.department}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Semester:</span>
+                                    <span class="info-value">${student.semester}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Class:</span>
+                                    <span class="info-value">${student.class}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Batch:</span>
+                                    <span class="info-value">${student.batch}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Admission Type:</span>
+                                    <span class="info-value">${student.admissionType}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="student-section">
+                            <h4>Other Information</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Hostel Required:</span>
+                                    <span class="info-value">${student.hostel}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Transport Facility:</span>
+                                    <span class="info-value">${student.transport || 'N/A'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Library ID:</span>
+                                    <span class="info-value">${student.libraryId || 'N/A'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Sports Participation:</span>
+                                    <span class="info-value">${student.sports} ${student.sports === 'Yes' ? `(${student.sportsDetails})` : ''}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Extracurricular Activities:</span>
+                                    <span class="info-value">${student.extracurricular || 'N/A'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Medical History:</span>
+                                    <span class="info-value">${student.medicalHistory || 'None'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <style>
+                    .student-details {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 25px;
+                    }
+                    .student-header {
+                        display: flex;
+                        align-items: center;
+                        gap: 20px;
+                        padding-bottom: 15px;
+                        border-bottom: 1px solid #eee;
+                    }
+                    .student-avatar img {
+                        width: 100px;
+                        height: 100px;
+                        border-radius: 50%;
+                        object-fit: cover;
+                        border: 3px solid var(--primary-color);
+                    }
+                    .student-info h3 {
+                        font-size: 24px;
+                        font-weight: 600;
+                        margin-bottom: 10px;
+                        color: var(--dark-color);
+                    }
+                    .student-info p {
+                        margin-bottom: 5px;
+                        font-size: 14px;
+                    }
+                    .student-sections {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 20px;
+                    }
+                    .student-section {
+                        background-color: #f8f9fa;
+                        border-radius: 8px;
+                        padding: 15px;
+                    }
+                    .student-section h4 {
+                        font-size: 16px;
+                        font-weight: 600;
+                        margin-bottom: 15px;
+                        color: var(--dark-color);
+                        padding-bottom: 8px;
+                        border-bottom: 1px solid #ddd;
+                    }
+                    .info-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                        gap: 15px;
+                    }
+                    .info-item {
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .info-label {
+                        font-size: 12px;
+                        color: var(--secondary-color);
+                        margin-bottom: 3px;
+                    }
+                    .info-value {
+                        font-size: 14px;
+                        font-weight: 500;
+                        color: var(--dark-color);
+                    }
+                </style>
+            `;
+            
+            viewStudentModal.classList.add('active');
+        }
+        
+        // Delete student
+        function deleteStudent(studentId) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                students = students.filter(s => s.id !== studentId);
+                renderStudentTable();
+                showNotification('Student deleted successfully.', 'success');
+            }
+        }
+        
+        // Save student (add or update)
+        function saveStudent() {
+            // Validate form
+            if (!studentForm.checkValidity()) {
+                studentForm.reportValidity();
+                return;
+            }
+            
+            // Get form data
+            const studentData = {
+                id: document.getElementById('studentId').value,
+                rollNumber: document.getElementById('rollNumber').value,
+                firstName: document.getElementById('firstName').value,
+                middleName: document.getElementById('middleName').value,
+                lastName: document.getElementById('lastName').value,
+                dob: document.getElementById('dob').value,
+                gender: document.getElementById('gender').value,
+                bloodGroup: document.getElementById('bloodGroup').value,
+                nationality: document.getElementById('nationality').value,
+                caste: document.getElementById('caste').value,
+                religion: document.getElementById('religion').value,
+                aadhar: document.getElementById('aadhar').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value,
+                emergencyContact: document.getElementById('emergencyContact').value,
+                guardianName: document.getElementById('guardianName').value,
+                guardianContact: document.getElementById('guardianContact').value,
+                admissionDate: document.getElementById('admissionDate').value,
+                course: document.getElementById('course').value,
+                department: document.getElementById('department').value,
+                year: document.getElementById('year').value,
+                semester: document.getElementById('semester').value,
+                class: document.getElementById('class').value,
+                batch: document.getElementById('batch').value,
+                admissionType: document.getElementById('admissionType').value,
+                previousSchool: document.getElementById('previousSchool').value,
+                previousQualification: document.getElementById('previousQualification').value,
+                previousMarks: document.getElementById('previousMarks').value,
+                admissionNo: document.getElementById('admissionNo').value,
+                hostel: document.querySelector('input[name="hostel"]:checked').value,
+                transport: document.getElementById('transport').value,
+                libraryId: document.getElementById('libraryId').value,
+                sports: document.querySelector('input[name="sports"]:checked').value,
+                sportsDetails: document.getElementById('sportsDetails').value,
+                extracurricular: document.getElementById('extracurricular').value,
+                medicalHistory: document.getElementById('medicalHistory').value
+            };
+            
+            if (currentStudent) {
+                // Update existing student
+                const index = students.findIndex(s => s.id === currentStudent.id);
+                if (index !== -1) {
+                    students[index] = studentData;
+                    showNotification('Student updated successfully.', 'success');
+                }
+            } else {
+                // Add new student
+                students.push(studentData);
+                showNotification('Student added successfully.', 'success');
+            }
+            
+            renderStudentTable();
+            closeStudentModal();
+        }
+        
+        // Close student modal
+        function closeStudentModal() {
+            studentModal.classList.remove('active');
+            studentForm.reset();
+            currentStudent = null;
+        }
+        
+        // Close view student modal
+        function closeViewStudentModal() {
+            viewStudentModal.classList.remove('active');
+        }
+        
+        // Export student data
+        function exportStudentData() {
+            showNotification('Exporting student data...', 'success');
+            
+            // In a real application, this would generate and download an Excel or PDF file
+            // For this demo, we'll just show a notification
+            setTimeout(() => {
+                showNotification('Student data exported successfully.', 'success');
+            }, 1500);
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="notification-close">&times;</button>
+            `;
+            
+            // Add notification to the DOM
+            document.body.appendChild(notification);
+            
+            // Close notification when close button is clicked
+            notification.querySelector('.notification-close').addEventListener('click', function() {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            });
+            
+            // Auto close notification after 5 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 5000);
+        }
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.querySelector('.sidebar');
+            const menuToggle = document.querySelector('.menu-toggle');
+            
+            if (window.innerWidth <= 768 && 
+                sidebar.classList.contains('active') && 
+                !sidebar.contains(event.target) && 
+                !menuToggle.contains(event.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
